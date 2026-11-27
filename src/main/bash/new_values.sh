@@ -62,4 +62,12 @@ if [[ $? != 0 ]]; then
 
 #
 
-echo 'Not implemented!' >&2; exit 1 # todo
+GNUPGHOME=$(mktemp -d) && printf '%s' '{}' | gpg --batch --yes -qc --homedir "${GNUPGHOME}" \
+ --cipher-algo='AES-256' \
+ --digest-algo='SHA512' \
+ --passphrase "${MACSEC_PASSWORD}" -o "${MACSEC_KEYS}"; rm -rf "${GNUPGHOME}"
+
+if [[ $? != 0 ]]; then
+ echo 'Create keys error!' >&2; exit 1; fi
+
+#
