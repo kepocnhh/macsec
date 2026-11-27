@@ -2,6 +2,7 @@
 
 unset MACSEC_ACCOUNT
 unset MACSEC_SERVICE
+unset MACSEC_KEYS
 
 while [[ $# -gt 0 ]]; do
  if [[ $# -lt 2 ]]; then echo 'Wrong flags!' >&2; exit 1; fi
@@ -12,6 +13,9 @@ while [[ $# -gt 0 ]]; do
   '--service')
    if [[ -v MACSEC_SERVICE ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
    MACSEC_SERVICE="$2"; shift 2;;
+  '--keys')
+   if [[ -v MACSEC_KEYS ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
+   MACSEC_KEYS="$2"; shift 2;;
   *) echo "\"$1\" is not supported!" >&2; exit 1;;
  esac
 done
@@ -31,6 +35,23 @@ if [[ ! -v MACSEC_SERVICE ]]; then
 
 if [[ -z "${MACSEC_SERVICE}" ]]; then
  echo 'No service!' >&2; exit 1; fi
+
+#
+
+if [[ ! -v MACSEC_KEYS ]]; then
+ MACSEC_KEYS="${HOME}/.private/${MACSEC_SERVICE}.gpg"; fi
+
+if [[ -z "${MACSEC_KEYS}" ]]; then
+ echo 'No keys!' >&2; exit 1
+elif [[ -L "${MACSEC_KEYS}" ]]; then
+ echo "\"${MACSEC_KEYS}\" is a symlink!" >&2; exit 1
+fi
+MACSEC_KEYS="$(realpath -- "${MACSEC_KEYS}")"
+if [[ $? != 0 ]]; then
+ echo 'Realpath keys error!' >&2; exit 1
+elif [[ -e "${MACSEC_KEYS}" ]]; then
+ echo "\"${MACSEC_KEYS}\" exists!" >&2; exit 1
+fi
 
 #
 
