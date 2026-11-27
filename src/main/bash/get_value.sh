@@ -42,7 +42,7 @@ if [[ -v MACSEC_COPY ]]; then
  case "${MACSEC_COPY}" in
   'true');;
   '') echo 'No copy!' >&2; exit 1;;
-  '*') echo 'Wrong copy!' >&2; exit 1;;
+  *) echo 'Wrong copy!' >&2; exit 1;;
  esac
 fi
 
