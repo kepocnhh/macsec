@@ -102,6 +102,17 @@ fi
 
 #
 
+echo 'Enter value:'
+read -rs MACSEC_VALUE
+
+if [[ -z "${MACSEC_VALUE}" ]]; then
+ echo 'No value!' >&2; exit 1; fi
+
+#
+
+MACSEC_VALUES="$(printf '%s' "${MACSEC_VALUES}" \
+ | STR_KEY="${MACSEC_KEY}" STR_VALUE="${MACSEC_VALUE}" yq -Mer -o=json -p=json '. + {(strenv(STR_KEY)):strenv(STR_VALUE)}')"
+
 echo 'Not implemented!' >&2; exit 1 # todo
 
 #

@@ -103,7 +103,7 @@ fi
 #
 
 MACSEC_VALUE="$(printf '%s' "${MACSEC_VALUES}" \
- | STR_VALUE="${MACSEC_KEY}" yq -Mer -o=json -p=json 'pick([strenv(STR_VALUE)]) | .[]' 2> /dev/null)"
+ | STR_KEY="${MACSEC_KEY}" yq -Mer -o=json -p=json 'pick([strenv(STR_KEY)]) | .[]' 2> /dev/null)"
 
 if [[ $? != 0 ]]; then
  echo 'Get value error!' >&2; exit 1
