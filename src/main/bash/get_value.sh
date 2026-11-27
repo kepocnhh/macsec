@@ -89,12 +89,15 @@ if [[ $? != 0 ]]; then
 
 #
 
-GNUPGHOME=$(mktemp -d) || exit 1
-MACSEC_VALUES="$(gpg --batch --quiet --homedir "${GNUPGHOME}" --decrypt \
- --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" "${MACSEC_KEYS}")"; GNUPGCODE=$?
-rm -rf "${GNUPGHOME}"
+MACSEC_STATUS="$(mktemp)" || exit 1
+MACSEC_TMP=$(mktemp -d) \
+ && MACSEC_VALUES="$(gpg --batch --quiet --homedir "${MACSEC_TMP}" --decrypt \
+  --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" --status-fd 4 4>"${MACSEC_STATUS}" "${MACSEC_KEYS}")" \
+ && rg --quiet --fixed-strings --line-regexp -- '[GNUPG:] DECRYPTION_OKAY' "${MACSEC_STATUS}" 2>/dev/null; MACSEC_CODE=$?
+rm -f "${MACSEC_STATUS}"
+rm -rf "${MACSEC_TMP}"
 
-if [[ "${GNUPGCODE}" != 0 ]]; then
+if [[ "${MACSEC_CODE}" != 0 ]]; then
  echo 'Get values error!' >&2; exit 1
 elif [[ -z "${MACSEC_VALUES}" ]]; then
  echo 'No values!' >&2; exit 1
