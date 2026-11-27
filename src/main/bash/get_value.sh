@@ -76,7 +76,8 @@ if [[ $? != 0 ]]; then
 #
 
 GNUPGHOME=$(mktemp -d) || exit 1
-MACSEC_VALUES="$(gpg --batch --quiet --homedir "${GNUPGHOME}" -d --passphrase "${MACSEC_PASSWORD}" "${MACSEC_KEYS}")"; GNUPGCODE=$?
+MACSEC_VALUES="$(gpg --batch --quiet --homedir "${GNUPGHOME}" --decrypt \
+ --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" "${MACSEC_KEYS}")"; GNUPGCODE=$?
 rm -rf "${GNUPGHOME}"
 
 if [[ "${GNUPGCODE}" != 0 ]]; then
@@ -97,6 +98,6 @@ fi
 
 #
 
-echo 'Not implemented!' >&2; exit 1 # todo
+printf '%s' "${MACSEC_VALUE}"
 
 #
