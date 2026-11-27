@@ -80,7 +80,20 @@ MACSEC_VALUES="$(gpg --batch --quiet --homedir "${GNUPGHOME}" -d --passphrase "$
 rm -rf "${GNUPGHOME}"
 
 if [[ "${GNUPGCODE}" != 0 ]]; then
- echo 'Get values error!' >&2; exit 1; fi
+ echo 'Get values error!' >&2; exit 1
+elif [[ -z "${MACSEC_VALUES}" ]]; then
+ echo 'No values!' >&2; exit 1
+fi
+
+#
+
+MACSEC_VALUE="$(printf '%s' "${MACSEC_VALUES}" | yq -Mer -o=json -p=json "${MACSEC_KEY}" 2> /dev/null)"
+
+if [[ $? != 0 ]]; then
+ echo 'Get value error!' >&2; exit 1
+elif [[ -z "${MACSEC_VALUE}" ]]; then
+ echo 'No value!' >&2; exit 1
+fi
 
 #
 
