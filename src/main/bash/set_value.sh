@@ -89,7 +89,7 @@ fi
 #
 
 echo 'Enter value:'
-read -rs MACSEC_VALUE
+IFS= read -rs MACSEC_VALUE
 
 if [[ -z "${MACSEC_VALUE}" ]]; then
  echo 'No value!' >&2; exit 1; fi
@@ -99,6 +99,22 @@ if [[ -z "${MACSEC_VALUE}" ]]; then
 MACSEC_VALUES="$(printf '%s' "${MACSEC_VALUES}" \
  | STR_KEY="${MACSEC_KEY}" STR_VALUE="${MACSEC_VALUE}" yq -Mer -o=json -p=json '. + {(strenv(STR_KEY)):strenv(STR_VALUE)}')"
 
-echo 'Not implemented!' >&2; exit 1 # todo
+if [[ $? != 0 ]]; then
+ echo 'Set value error!' >&2; exit 1
+elif [[ -z "${MACSEC_VALUES}" ]]; then
+ echo 'No values!' >&2; exit 1
+fi
+
+#
+
+GNUPGHOME=$(mktemp -d) || exit 1
+printf '%s' "${MACSEC_VALUES}" | gpg --batch --yes --quiet --symmetric --homedir "${GNUPGHOME}" \
+ --cipher-algo 'AES256' \
+ --s2k-digest-algo 'SHA512' \
+ --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" -o "${MACSEC_KEYS}"; GNUPGCODE=$?
+rm -rf "${GNUPGHOME}"
+
+if [[ "${GNUPGCODE}" != 0 ]]; then
+ echo 'Set values error!' >&2; exit 1; fi
 
 #
