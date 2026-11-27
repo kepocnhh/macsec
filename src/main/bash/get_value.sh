@@ -1,8 +1,9 @@
 #!/usr/local/bin/bash
 
 unset MACSEC_ACCOUNT
-unset MACSEC_SERVICE
+unset MACSEC_KEY
 unset MACSEC_KEYS
+unset MACSEC_SERVICE
 
 while [[ $# -gt 0 ]]; do
  if [[ $# -lt 2 ]]; then echo 'Wrong flags!' >&2; exit 1; fi
@@ -10,12 +11,15 @@ while [[ $# -gt 0 ]]; do
   '--account')
    if [[ -v MACSEC_ACCOUNT ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
    MACSEC_ACCOUNT="$2"; shift 2;;
-  '--service')
-   if [[ -v MACSEC_SERVICE ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
-   MACSEC_SERVICE="$2"; shift 2;;
+  '--key')
+   if [[ -v MACSEC_KEY ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
+   MACSEC_KEY="$2"; shift 2;;
   '--keys')
    if [[ -v MACSEC_KEYS ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
    MACSEC_KEYS="$2"; shift 2;;
+  '--service')
+   if [[ -v MACSEC_SERVICE ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
+   MACSEC_SERVICE="$2"; shift 2;;
   *) echo "\"$1\" is not supported!" >&2; exit 1;;
  esac
 done
@@ -27,6 +31,11 @@ if [[ ! -v MACSEC_ACCOUNT ]]; then
 
 if [[ -z "${MACSEC_ACCOUNT}" ]]; then
  echo 'No account!' >&2; exit 1; fi
+
+#
+
+if [[ -z "${MACSEC_KEY}" ]]; then
+ echo 'No key!' >&2; exit 1; fi
 
 #
 
