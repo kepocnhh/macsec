@@ -1,7 +1,6 @@
 #!/usr/local/bin/bash
 
 unset MACSEC_ACCOUNT
-unset MACSEC_COPY
 unset MACSEC_KEY
 unset MACSEC_KEYS
 unset MACSEC_SERVICE
@@ -12,9 +11,6 @@ while [[ $# -gt 0 ]]; do
   '--account')
    if [[ -v MACSEC_ACCOUNT ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
    MACSEC_ACCOUNT="$2"; shift 2;;
-  '--copy')
-   if [[ -v MACSEC_COPY ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
-   MACSEC_COPY="$2"; shift 2;;
   '--key')
    if [[ -v MACSEC_KEY ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
    MACSEC_KEY="$2"; shift 2;;
@@ -35,16 +31,6 @@ if [[ ! -v MACSEC_ACCOUNT ]]; then
 
 if [[ -z "${MACSEC_ACCOUNT}" ]]; then
  echo 'No account!' >&2; exit 1; fi
-
-#
-
-if [[ -v MACSEC_COPY ]]; then
- case "${MACSEC_COPY}" in
-  'true');;
-  '') echo 'No copy!' >&2; exit 1;;
-  *) echo 'Wrong copy!' >&2; exit 1;;
- esac
-fi
 
 #
 
