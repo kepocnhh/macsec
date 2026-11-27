@@ -107,11 +107,14 @@ fi
 
 #
 
-GNUPGHOME=$(mktemp -d) || exit 1
-printf '%s' "${MACSEC_VALUES}" | gpg --batch --yes --quiet --symmetric --homedir "${GNUPGHOME}" \
- --cipher-algo 'AES256' \
- --s2k-digest-algo 'SHA512' \
- --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" -o "${MACSEC_KEYS}"; GNUPGCODE=$?
+MACSEC_DST="$(mktemp "${MACSEC_KEYS%/*}/XXXXXX")" || exit 1
+GNUPGHOME=$(mktemp -d) \
+ && printf '%s' "${MACSEC_VALUES}" | gpg --batch --yes --quiet --symmetric --homedir "${GNUPGHOME}" \
+  --cipher-algo 'AES256' \
+  --s2k-digest-algo 'SHA512' \
+  --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" -o "${MACSEC_DST}" \
+ && mv "${MACSEC_DST}" "${MACSEC_KEYS}"; GNUPGCODE=$?
+rm -f "${MACSEC_DST}"
 rm -rf "${GNUPGHOME}"
 
 if [[ "${GNUPGCODE}" != 0 ]]; then
