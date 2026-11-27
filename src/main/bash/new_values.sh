@@ -63,9 +63,9 @@ if [[ $? != 0 ]]; then
 #
 
 GNUPGHOME=$(mktemp -d) || exit 1
-printf '%s' '{}' | gpg --batch --yes -qc --homedir "${GNUPGHOME}" \
- --cipher-algo='AES-256' \
- --digest-algo='SHA512' \
+printf '%s' '{}' | gpg --batch --yes --quiet --symmetric --homedir "${GNUPGHOME}" \
+ --cipher-algo 'AES256' \
+ --s2k-digest-algo 'SHA512' \
  --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" -o "${MACSEC_KEYS}"; GNUPGCODE=$?
 rm -rf "${GNUPGHOME}"
 
