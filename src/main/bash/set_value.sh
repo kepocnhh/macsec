@@ -1,0 +1,107 @@
+#!/usr/local/bin/bash
+
+unset MACSEC_ACCOUNT
+unset MACSEC_COPY
+unset MACSEC_KEY
+unset MACSEC_KEYS
+unset MACSEC_SERVICE
+
+while [[ $# -gt 0 ]]; do
+ if [[ $# -lt 2 ]]; then echo 'Wrong flags!' >&2; exit 1; fi
+ case "$1" in
+  '--account')
+   if [[ -v MACSEC_ACCOUNT ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
+   MACSEC_ACCOUNT="$2"; shift 2;;
+  '--copy')
+   if [[ -v MACSEC_COPY ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
+   MACSEC_COPY="$2"; shift 2;;
+  '--key')
+   if [[ -v MACSEC_KEY ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
+   MACSEC_KEY="$2"; shift 2;;
+  '--keys')
+   if [[ -v MACSEC_KEYS ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
+   MACSEC_KEYS="$2"; shift 2;;
+  '--service')
+   if [[ -v MACSEC_SERVICE ]]; then echo "\"$1\" already used!" >&2; exit 1; fi
+   MACSEC_SERVICE="$2"; shift 2;;
+  *) echo "\"$1\" is not supported!" >&2; exit 1;;
+ esac
+done
+
+#
+
+if [[ ! -v MACSEC_ACCOUNT ]]; then
+ MACSEC_ACCOUNT="${USER}"; fi
+
+if [[ -z "${MACSEC_ACCOUNT}" ]]; then
+ echo 'No account!' >&2; exit 1; fi
+
+#
+
+if [[ -v MACSEC_COPY ]]; then
+ case "${MACSEC_COPY}" in
+  'true');;
+  '') echo 'No copy!' >&2; exit 1;;
+  *) echo 'Wrong copy!' >&2; exit 1;;
+ esac
+fi
+
+#
+
+if [[ -z "${MACSEC_KEY}" ]]; then
+ echo 'No key!' >&2; exit 1; fi
+
+#
+
+if [[ ! -v MACSEC_SERVICE ]]; then
+ MACSEC_SERVICE='macsec'; fi
+
+if [[ -z "${MACSEC_SERVICE}" ]]; then
+ echo 'No service!' >&2; exit 1; fi
+
+#
+
+if [[ ! -v MACSEC_KEYS ]]; then
+ MACSEC_KEYS="${HOME}/.private/${MACSEC_SERVICE}.gpg"; fi
+
+if [[ -z "${MACSEC_KEYS}" ]]; then
+ echo 'No keys!' >&2; exit 1
+elif [[ -L "${MACSEC_KEYS}" ]]; then
+ echo "\"${MACSEC_KEYS}\" is a symlink!" >&2; exit 1
+fi
+MACSEC_KEYS="$(realpath -- "${MACSEC_KEYS}")"
+if [[ $? != 0 ]]; then
+ echo 'Realpath keys error!' >&2; exit 1
+elif [[ ! -e "${MACSEC_KEYS}" ]]; then
+ echo "\"${MACSEC_KEYS}\" does not exist!" >&2; exit 1
+elif [[ ! -f "${MACSEC_KEYS}" ]]; then
+ echo "\"${MACSEC_KEYS}\" is not a file!" >&2; exit 1
+elif [[ ! -s "${MACSEC_KEYS}" ]]; then
+ echo "\"${MACSEC_KEYS}\" is empty!" >&2; exit 1
+fi
+
+#
+
+MACSEC_PASSWORD="$(/usr/bin/security find-generic-password -a "${MACSEC_ACCOUNT}" -s "${MACSEC_SERVICE}" -w 2> /dev/null)"
+
+if [[ $? != 0 ]]; then
+ echo 'Get password error!' >&2; exit 1; fi
+
+#
+
+GNUPGHOME=$(mktemp -d) || exit 1
+MACSEC_VALUES="$(gpg --batch --quiet --homedir "${GNUPGHOME}" --decrypt \
+ --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" "${MACSEC_KEYS}")"; GNUPGCODE=$?
+rm -rf "${GNUPGHOME}"
+
+if [[ "${GNUPGCODE}" != 0 ]]; then
+ echo 'Get values error!' >&2; exit 1
+elif [[ -z "${MACSEC_VALUES}" ]]; then
+ echo 'No values!' >&2; exit 1
+fi
+
+#
+
+echo 'Not implemented!' >&2; exit 1 # todo
+
+#
