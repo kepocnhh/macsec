@@ -90,7 +90,7 @@ MACSEC_STATUS="$(mktemp)" || exit 1
 MACSEC_TMP=$(mktemp -d) \
  && MACSEC_VALUES="$(gpg --batch --quiet --homedir "${MACSEC_TMP}" --decrypt \
   --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" --status-fd 4 4>"${MACSEC_STATUS}" "${MACSEC_KEYS}")" \
- && rg --quiet --fixed-strings --line-regexp -- '[GNUPG:] DECRYPTION_OKAY' "${MACSEC_STATUS}" 2>/dev/null; MACSEC_CODE=$?
+ && rg --no-config --quiet --fixed-strings --line-regexp -- '[GNUPG:] DECRYPTION_OKAY' "${MACSEC_STATUS}" 2>/dev/null; MACSEC_CODE=$?
 rm -f "${MACSEC_STATUS}"
 rm -rf "${MACSEC_TMP}"
 
