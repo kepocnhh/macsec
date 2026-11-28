@@ -75,7 +75,7 @@ MACSEC_TMP=$(mktemp -d) \
  --cipher-algo 'AES256' \
  --s2k-digest-algo 'SHA512' \
  --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" -o "${MACSEC_DST}" \
- && mv "${MACSEC_DST}" "${MACSEC_KEYS}"; MACSEC_CODE=$?
+ && /bin/mv -f -- "${MACSEC_DST}" "${MACSEC_KEYS}" && [[ ! -e "${MACSEC_DST}" ]]; MACSEC_CODE=$?
 rm -f "${MACSEC_DST}"
 rm -rf "${MACSEC_TMP}"
 
