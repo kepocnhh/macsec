@@ -62,14 +62,20 @@ if [[ $? != 0 ]]; then
 
 #
 
-GNUPGHOME=$(mktemp -d) || exit 1
-printf '%s' '{}' | gpg --batch --yes --quiet --symmetric --homedir "${GNUPGHOME}" \
+MACSEC_DST="$(mktemp "${MACSEC_KEYS%/*}/XXXXXXXX")" || exit 1
+MACSEC_TMP=$(mktemp -d) \
+ && printf '%s' '{}' | gpg --batch --yes --quiet --symmetric --homedir "${MACSEC_TMP}" \
  --cipher-algo 'AES256' \
  --s2k-digest-algo 'SHA512' \
- --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" -o "${MACSEC_KEYS}"; GNUPGCODE=$?
-rm -rf "${GNUPGHOME}"
+ --pinentry-mode loopback --passphrase-fd 3 3<<<"${MACSEC_PASSWORD}" -o "${MACSEC_DST}" \
+ && mv "${MACSEC_DST}" "${MACSEC_KEYS}"; MACSEC_CODE=$?
+rm -f "${MACSEC_DST}"
+rm -rf "${MACSEC_TMP}"
 
-if [[ "${GNUPGCODE}" != 0 ]]; then
- echo 'Create keys error!' >&2; exit 1; fi
+if [[ "${MACSEC_CODE}" != 0 || ! -s "${MACSEC_KEYS}" ]]; then
+ rm -f "${MACSEC_KEYS}"
+ echo 'Create keys error!' >&2
+ exit 1
+fi
 
 #
