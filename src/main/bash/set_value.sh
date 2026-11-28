@@ -72,6 +72,7 @@ unset MACSEC_CODE
 unset MACSEC_DST
 unset MACSEC_PASSWORD
 unset MACSEC_STATUS
+unset MACSEC_TAGS
 unset MACSEC_TMP
 unset MACSEC_VALUE
 unset MACSEC_VALUES
@@ -97,6 +98,16 @@ if [[ "${MACSEC_CODE}" != 0 ]]; then
  echo 'Get values error!' >&2; exit 1
 elif [[ -z "${MACSEC_VALUES}" ]]; then
  echo 'No values!' >&2; exit 1
+fi
+
+#
+
+MACSEC_TAGS="$(yq -Mer -p=json -o=json 'tag' 2>/dev/null <(printf '%s' "${MACSEC_VALUES}"))"
+
+if [[ $? != 0 ]]; then
+ echo 'Get tags error!' >&2; exit 1
+elif [[ "${MACSEC_TAGS}" != '!!map' ]]; then
+ echo 'Wrong tags!' >&2; exit 1
 fi
 
 #
