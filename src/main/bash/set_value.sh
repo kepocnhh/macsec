@@ -115,8 +115,11 @@ fi
 echo 'Enter value:'
 IFS= read -rs MACSEC_VALUE
 
-if [[ -z "${MACSEC_VALUE}" ]]; then
- echo 'No value!' >&2; exit 1; fi
+if [[ $? != 0 ]]; then
+ echo 'Read value error!' >&2; exit 1
+elif [[ -z "${MACSEC_VALUE}" ]]; then
+ echo 'No value!' >&2; exit 1
+fi
 
 #
 
