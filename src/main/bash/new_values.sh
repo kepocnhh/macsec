@@ -55,6 +55,13 @@ fi
 
 #
 
+unset MACSEC_CODE
+unset MACSEC_DST
+unset MACSEC_PASSWORD
+unset MACSEC_TMP
+
+#
+
 MACSEC_PASSWORD="$(/usr/bin/security find-generic-password -a "${MACSEC_ACCOUNT}" -s "${MACSEC_SERVICE}" -w 2> /dev/null)"
 
 if [[ $? != 0 ]]; then
