@@ -109,8 +109,9 @@ if [[ -z "${MACSEC_VALUE}" ]]; then
 
 #
 
-MACSEC_VALUES="$(printf '%s' "${MACSEC_VALUES}" \
- | STR_KEY="${MACSEC_KEY}" STR_VALUE="${MACSEC_VALUE}" yq -Mer -o=json -p=json '. + {(strenv(STR_KEY)):strenv(STR_VALUE)}')"
+MACSEC_VALUES="$(printf '%s' "${MACSEC_VALUE}" \
+ | STR_KEY="${MACSEC_KEY}" yq -Mer -I=0 -o=json -p=json '. + {(strenv(STR_KEY)):load_str("/dev/stdin")}' \
+ <(printf '%s' "${MACSEC_VALUES}"))"
 
 if [[ $? != 0 ]]; then
  echo 'Set value error!' >&2; exit 1
